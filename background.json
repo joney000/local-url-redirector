@@ -1,0 +1,62 @@
+// Escapes special regex characters for strict exact matching
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function syncRulesToChrome() {
+  const { rules = [] } = await chrome.storage.local.get('rules');
+  const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
+  const removeRuleIds = existingRules.map(r => r.id);
+
+  const addRules = [];
+
+  rules.forEach((rule, index) => {
+    if (!rule.enabled) return;
+
+    // Rule IDs must be positive integers >= 1
+    const ruleId = index + 1;
+
+    if (rule.type === 'exact') {
+      addRules.push({
+        id: ruleId,
+        priority: 1,
+        action: {
+          type: 'redirect',
+          redirect: { url: rule.to }
+        },
+        condition: {
+          regexFilter: `^${escapeRegex(rule.from)}$`,
+          resourceTypes: ['main_frame', 'sub_frame']
+        }
+      });
+    } else if (rule.type === 'regex') {
+      addRules.push({
+        id: ruleId,
+        priority: 1,
+        action: {
+          type: 'redirect',
+          redirect: { regexSubstitution: rule.to }
+        },
+        condition: {
+          regexFilter: rule.from,
+          resourceTypes: ['main_frame', 'sub_frame']
+        }
+      });
+    }
+  });
+
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds,
+    addRules
+  });
+}
+
+// Re-sync whenever rules are modified in storage or on browser startup
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.rules) {
+    syncRulesToChrome();
+  }
+});
+
+chrome.runtime.onInstalled.addListener(syncRulesToChrome);
+chrome.runtime.onStartup.addListener(syncRulesToChrome);

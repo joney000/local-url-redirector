@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Local URL Redirector</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      width: 380px;
+      padding: 14px;
+      margin: 0;
+      background: #f9fafb;
+      color: #111827;
+    }
+    h2 {
+      font-size: 15px;
+      margin: 0 0 4px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #fff;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    input, select, button {
+      font-size: 12px;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .error {
+      color: #dc2626;
+      font-size: 11px;
+      display: none;
+    }
+    .rule-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .rule-item {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-details {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .rule-type {
+      font-size: 10px;
+      text-transform: uppercase;
+      background: #e5e7eb;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+    .delete-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+    .delete-btn:hover { background: #fecaca; }
+  </style>
+</head>
+<body>
+  <h2>
+    URL Redirector
+    <span class="badge">Offline / Local Only</span>
+  </h2>
+
+  <div class="form-group">
+    <select id="matchType">
+      <option value="exact">Exact Match</option>
+      <option value="regex">Regex (RE2)</option>
+    </select>
+    <input type="text" id="fromPattern" placeholder="From URL (e.g., https://old.com/page)" />
+    <input type="text" id="toUrl" placeholder="To URL (e.g., https://new.com/page or \1)" />
+    <div id="errorMsg" class="error"></div>
+    <button id="addRuleBtn">Add Redirect Rule</button>
+  </div>
+
+  <div id="ruleList" class="rule-list"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

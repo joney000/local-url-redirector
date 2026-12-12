@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Local URL Redirector",
+  "version": "1.0.0",
+  "description": "100% local, privacy-first URL redirector supporting Exact and Regex matching.",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Local URL Redirector"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; connect-src 'none'; object-src 'none';"
+  }
+}
